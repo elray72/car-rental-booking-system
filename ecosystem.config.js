@@ -8,7 +8,7 @@ module.exports = {
       cwd: path.join(__dirname, 'backend'),
       env: {
         NODE_ENV: 'production',
-        PORT: 5002,
+        PORT: 5001,
       },
     },
   ],

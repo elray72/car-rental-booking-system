@@ -84,8 +84,8 @@ jobs:
       - name: Health check
         run: |
           for i in 1 2 3 4 5 6 7 8; do
-            curl -fsS http://127.0.0.1:5002/api/health && exit 0
+            curl -fsS http://127.0.0.1:5001/api/health && exit 0
             sleep 3
           done
-          echo "Health check failed: http://127.0.0.1:5002/api/health"
+          echo "Health check failed: http://127.0.0.1:5001/api/health"
           exit 1
