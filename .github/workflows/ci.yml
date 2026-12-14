@@ -42,3 +42,50 @@ jobs:
 
       - name: Build frontend
         run: npm run build --prefix frontend
+
+  deploy:
+    name: Deploy A2 to EC2
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    concurrency:
+      group: a2-deploy-${{ matrix.runner }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [crbs-a2-1]
+    runs-on: [self-hosted, '${{ matrix.runner }}']
+    env:
+      APP_DIR: /home/ubuntu/assignment2/app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy code into the A2 folder
+        run: |
+          mkdir -p "$APP_DIR"
+          rsync -a --delete \
+            --exclude '.git' --exclude 'node_modules' --exclude 'backend/.env' \
+            ./ "$APP_DIR/"
+
+      - name: Install and build
+        run: |
+          cd "$APP_DIR"
+          npm ci --prefix backend --omit=dev
+          npm ci --prefix frontend
+          GENERATE_SOURCEMAP=false NODE_OPTIONS=--max-old-space-size=1536 npm run build --prefix frontend
+
+      - name: Restart with pm2
+        run: |
+          cd "$APP_DIR"
+          pm2 startOrRestart ecosystem.config.js --update-env
+          pm2 save
+
+      - name: Health check
+        run: |
+          for i in 1 2 3 4 5 6 7 8; do
+            curl -fsS http://127.0.0.1:5002/api/health && exit 0
+            sleep 3
+          done
+          echo "Health check failed: http://127.0.0.1:5002/api/health"
+          exit 1
