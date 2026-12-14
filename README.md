@@ -4,7 +4,7 @@ Car Rental Booking System for Sunshine Cars. Written in JavaScript on React, Exp
 
 | Config           | Value                                            |
 | ---------------- | ------------------------------------------------ |
-| Website url:     | [http://3.27.4.65:5001/](http://3.27.4.65:5001/) |
+| Website url:     | [http://3.25.252.235:5002/](http://3.25.252.235:5002/) |
 | AWS Instance Id: | i-01ee5572f701b71df                              |
 
 ---
