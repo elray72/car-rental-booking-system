@@ -298,3 +298,11 @@ pm2 restart sunshine-cars
    - Login and registration flow
 6. Deployments are manual - CI/CD pipeline has not yet been implemented
 7. Non public pages are only very mildly styled - they will be updated at a later date.
+
+---
+
+### Assignment 2 deployment
+
+Assignment 1 stays on this instance. Those steps are in [Deployment - via MacOS](#deployment---via-macos): folder `~/car-rental-booking-system`, port `5001`, pm2 name `sunshine-cars`.
+
+Assignment 2 is a second copy of the app. It deploys from `main` with GitHub Actions into `~/assignment2/app` on port `5002` (pm2 name `sunshine-cars-a2`). Setup, the runner, and how to check it are in [docs/DEPLOY.md](docs/DEPLOY.md).
