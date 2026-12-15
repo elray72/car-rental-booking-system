@@ -1,0 +1,208 @@
+import { MemoryRouter } from 'react-router-dom';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+
+import axiosInstance from '../axiosConfig';
+import CarForm from './CarForm';
+
+const carId = 'test-car-id';
+const locationId = 'test-location-id';
+
+const testLocations = [
+  {
+    _id: locationId,
+    name: 'Brisbane Airport',
+    code: 'BNE',
+  },
+];
+
+const testCar = {
+  _id: carId,
+  nickname: 'Sunny',
+  rego: 'ABC123',
+  make: 'Toyota',
+  model: 'Corolla',
+  year: 2020,
+  color: 'White',
+  dailyRate: 50,
+  location: { _id: locationId, name: 'Brisbane Airport', code: 'BNE' },
+  tags: ['small'],
+  status: 'Active',
+};
+
+const authHeader = { headers: { Authorization: 'Bearer token123' } };
+
+jest.mock('../axiosConfig', () => ({
+  __esModule: true,
+  default: {
+    get: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+  },
+}));
+
+const mockNavigate = jest.fn();
+let mockParams = {};
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+  useParams: () => mockParams,
+}));
+
+jest.mock('../context/AuthContext', () => ({
+  useAuth: () => ({
+    user: { token: 'token123', role: 'admin' },
+  }),
+}));
+
+function mockFormRequests(car) {
+  axiosInstance.get.mockImplementation((url) => {
+    if (url === '/api/locations') return Promise.resolve({ data: testLocations });
+    if (url === '/api/cars/tags') return Promise.resolve({ data: ['small', 'suv'] });
+    if (url === `/api/cars/${carId}`) return Promise.resolve({ data: car });
+    return Promise.reject(new Error(`Unexpected url ${url}`));
+  });
+}
+
+function renderCarForm() {
+  render(
+    <MemoryRouter>
+      <CarForm />
+    </MemoryRouter>,
+  );
+}
+
+function fillCarForm() {
+  fireEvent.change(screen.getByLabelText(/make/i), { target: { value: testCar.make } });
+  fireEvent.change(screen.getByLabelText(/model/i), { target: { value: testCar.model } });
+  fireEvent.change(screen.getByLabelText(/year/i), { target: { value: String(testCar.year) } });
+  fireEvent.change(screen.getByLabelText(/nickname/i), { target: { value: testCar.nickname } });
+  fireEvent.change(screen.getByLabelText(/rego/i), { target: { value: testCar.rego } });
+  fireEvent.change(screen.getByLabelText(/colour/i), { target: { value: testCar.color } });
+  fireEvent.change(screen.getByLabelText(/daily rate/i), {
+    target: { value: String(testCar.dailyRate) },
+  });
+  fireEvent.change(screen.getByLabelText(/location/i), { target: { value: locationId } });
+  fireEvent.change(screen.getByLabelText(/status/i), { target: { value: 'Active' } });
+}
+
+describe('Car form', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockParams = {};
+    mockFormRequests(testCar);
+  });
+
+  it('should render the add car form', async () => {
+    renderCarForm();
+
+    expect(await screen.findByRole('heading', { name: /add car/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add car/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /back to cars/i })).toHaveAttribute('href', '/cars');
+  });
+
+  it('should show validation errors for required fields', async () => {
+    renderCarForm();
+
+    fireEvent.click(await screen.findByRole('button', { name: /add car/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/nickname is required/i)).toBeInTheDocument();
+      expect(screen.getByText(/rego is required/i)).toBeInTheDocument();
+      expect(screen.getByText(/make is required/i)).toBeInTheDocument();
+      expect(screen.getByText(/please enter a valid year/i)).toBeInTheDocument();
+      expect(screen.getByText(/location is required/i)).toBeInTheDocument();
+      expect(screen.getByText(/status must be active or retired/i)).toBeInTheDocument();
+    });
+  });
+
+  it('should create a car and go back to the list', async () => {
+    axiosInstance.post.mockResolvedValue({ data: testCar });
+    renderCarForm();
+
+    await screen.findByRole('heading', { name: /add car/i });
+    fillCarForm();
+    fireEvent.click(screen.getByRole('button', { name: /add car/i }));
+
+    await waitFor(() => {
+      expect(axiosInstance.post).toHaveBeenCalledWith(
+        '/api/cars',
+        {
+          nickname: testCar.nickname,
+          rego: testCar.rego,
+          make: testCar.make,
+          model: testCar.model,
+          year: testCar.year,
+          color: testCar.color,
+          dailyRate: testCar.dailyRate,
+          location: locationId,
+          tags: [],
+          status: 'Active',
+        },
+        authHeader,
+      );
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('/cars');
+  });
+
+  it('should show an error when the rego already exists', async () => {
+    axiosInstance.post.mockRejectedValue({
+      response: {
+        data: { message: 'A car with this rego already exists', field: 'rego' },
+      },
+    });
+    renderCarForm();
+
+    await screen.findByRole('heading', { name: /add car/i });
+    fillCarForm();
+    fireEvent.click(screen.getByRole('button', { name: /add car/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/a car with this rego already exists/i)).toBeInTheDocument();
+    });
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('should load a car and save changes', async () => {
+    mockParams = { id: carId };
+    axiosInstance.put.mockResolvedValue({ data: testCar });
+    renderCarForm();
+
+    expect(await screen.findByRole('heading', { name: /edit car/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/nickname/i)).toHaveValue(testCar.nickname);
+    expect(screen.getByLabelText(/rego/i)).toHaveValue(testCar.rego);
+    expect(axiosInstance.get).toHaveBeenCalledWith(`/api/cars/${carId}`, authHeader);
+
+    fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => {
+      expect(axiosInstance.put).toHaveBeenCalledWith(
+        `/api/cars/${carId}`,
+        {
+          nickname: testCar.nickname,
+          rego: testCar.rego,
+          make: testCar.make,
+          model: testCar.model,
+          year: testCar.year,
+          color: testCar.color,
+          dailyRate: testCar.dailyRate,
+          location: locationId,
+          tags: ['small'],
+          status: 'Active',
+        },
+        authHeader,
+      );
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('/cars');
+  });
+
+  it('should show an error when the car cannot be loaded', async () => {
+    mockParams = { id: carId };
+    axiosInstance.get.mockRejectedValue({
+      response: { data: { message: 'Car not found' } },
+    });
+    renderCarForm();
+
+    expect(await screen.findByText(/car not found/i)).toBeInTheDocument();
+  });
+});
