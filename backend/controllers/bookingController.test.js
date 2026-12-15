@@ -207,6 +207,84 @@ describe('Booking controller', () => {
       expect(res.json.firstCall.args[0].page).to.equal(1);
     });
 
+    it('should filter bookings by location', async () => {
+      const locationId = '507f1f77bcf86cd799439011';
+      sandbox.stub(Car, 'find').returns({
+        select: sandbox.stub().resolves([{ _id: carId }]),
+      });
+      sandbox.stub(Booking, 'countDocuments').resolves(0);
+      sandbox.stub(Booking, 'find').returns(chainResult([]));
+
+      req.query = { location: locationId };
+      await getAllBookings(req, res);
+
+      expect(Car.find.calledWith({ location: locationId })).to.be.true;
+      expect(Booking.find.firstCall.args[0].car.$in).to.deep.equal([carId]);
+    });
+
+    it('should filter bookings by pickup date', async () => {
+      sandbox.stub(Booking, 'countDocuments').resolves(0);
+      sandbox.stub(Booking, 'find').returns(chainResult([]));
+
+      req.query = { from: '2026-12-01', to: '2026-12-31' };
+      await getAllBookings(req, res);
+
+      const filter = Booking.find.firstCall.args[0];
+      expect(filter.$and[0].startDate.$gte).to.deep.equal(new Date('2026-12-01'));
+      expect(filter.$and[1].startDate.$lte).to.deep.equal(new Date('2026-12-31'));
+    });
+
+    it('should return 400 when the date filter is invalid', async () => {
+      req.query = { from: 'not-a-date' };
+
+      await getAllBookings(req, res);
+
+      expect(res.status.calledWith(400)).to.be.true;
+      expect(res.json.calledWith({ message: 'Please enter a valid date range' })).to.be.true;
+    });
+
+    it('should return an empty list when the location id is invalid', async () => {
+      req.query = { location: 'not-a-location' };
+
+      await getAllBookings(req, res);
+
+      expect(res.json.calledWith({ bookings: [], page: 1, totalPages: 1, total: 0 })).to.be.true;
+    });
+
+    it('should filter upcoming bookings', async () => {
+      sandbox.stub(Booking, 'countDocuments').resolves(0);
+      sandbox.stub(Booking, 'find').returns(chainResult([]));
+
+      req.query = { status: 'upcoming' };
+      await getAllBookings(req, res);
+
+      const filter = Booking.find.firstCall.args[0];
+      expect(filter.status).to.equal('Confirmed');
+      expect(filter.$and[0].startDate.$gt).to.be.instanceOf(Date);
+    });
+
+    it('should return the second page', async () => {
+      sandbox.stub(Booking, 'countDocuments').resolves(25);
+      const chain = chainResult([]);
+      sandbox.stub(Booking, 'find').returns(chain);
+
+      req.query = { page: '2' };
+      await getAllBookings(req, res);
+
+      expect(chain.skip.calledWith(20)).to.be.true;
+      expect(res.json.firstCall.args[0]).to.include({ page: 2, totalPages: 2, total: 25 });
+    });
+
+    it('should ignore a blank search', async () => {
+      sandbox.stub(Booking, 'countDocuments').resolves(0);
+      sandbox.stub(Booking, 'find').returns(chainResult([]));
+
+      req.query = { search: '   ' };
+      await getAllBookings(req, res);
+
+      expect(Booking.find.firstCall.args[0].$and).to.equal(undefined);
+    });
+
     it('should filter cancelled bookings', async () => {
       sandbox.stub(Booking, 'countDocuments').resolves(0);
       sandbox.stub(Booking, 'find').returns(chainResult([]));

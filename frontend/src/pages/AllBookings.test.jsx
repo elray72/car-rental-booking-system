@@ -4,6 +4,16 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import axiosInstance from '../axiosConfig';
 import AllBookings from './AllBookings';
 
+const mockNavigate = jest.fn();
+
+jest.mock('react-router-dom', () => {
+  const actual = jest.requireActual('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  };
+});
+
 const bookingId = 'test-booking-id';
 const locationId = 'test-location-id';
 
@@ -138,5 +148,62 @@ describe('All bookings page', () => {
         }),
       );
     });
+  });
+
+  it('should filter by status, location and pickup dates', async () => {
+    mockBookings();
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: /brisbane airport/i })).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'cancelled' } });
+    fireEvent.change(screen.getByLabelText('Location'), { target: { value: locationId } });
+    fireEvent.change(screen.getByLabelText('Pickup from'), { target: { value: '2026-12-01' } });
+    fireEvent.change(screen.getByLabelText('Pickup to'), { target: { value: '2026-12-31' } });
+
+    await waitFor(() => {
+      expect(axiosInstance.get).toHaveBeenCalledWith(
+        '/api/bookings/all',
+        expect.objectContaining({
+          params: expect.objectContaining({
+            status: 'cancelled',
+            location: locationId,
+            from: '2026-12-01',
+            to: '2026-12-31',
+            page: 1,
+          }),
+        }),
+      );
+    });
+  });
+
+  it('should show a message when nothing matches', async () => {
+    mockBookings({ bookings: [] });
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText(/no bookings yet/i)).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'cancelled' } });
+
+    await waitFor(() => {
+      expect(screen.getByText(/no bookings match your criteria/i)).toBeInTheDocument();
+    });
+  });
+
+  it('should open a booking when a row is selected', async () => {
+    mockBookings();
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('BK-ABC123')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('BK-ABC123'));
+
+    expect(mockNavigate).toHaveBeenCalledWith(`/booking/${bookingId}`);
   });
 });
