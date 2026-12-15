@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import CarImage from '../../components/common/CarImage';
 import StatusTag from '../../components/common/StatusTag';
 import { formatDay } from '../../helpers';
 
@@ -9,10 +10,7 @@ const MyBookingItem = ({ booking, hideActions = false }) => {
 
   return (
     <article className="booking-card sm:items-stretch">
-      <div
-        className="card-image h-36 w-full shrink-0 sm:h-auto sm:w-40 sm:self-stretch"
-        aria-hidden="true"
-      />
+      <CarImage car={car} className="h-36 w-full shrink-0 sm:h-auto sm:w-40 sm:self-stretch" />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex items-start justify-between gap-4">
           <p className="font-semibold">
