@@ -1,4 +1,5 @@
 const { expect } = require('chai');
+const mongoose = require('mongoose');
 const sinon = require('sinon');
 
 const {
@@ -10,7 +11,7 @@ const {
 } = require('../controllers/locationController');
 const Location = require('../models/Location');
 
-const locationId = '507f1f77bcf86cd799439011';
+const locationId = 'test-location-id';
 
 const testLocation = {
   name: 'Brisbane Airport',
@@ -25,6 +26,7 @@ describe('Location controller', () => {
 
   beforeEach(() => {
     sandbox = sinon.createSandbox();
+    sandbox.stub(mongoose.Types.ObjectId, 'isValid').callsFake((id) => id === locationId);
 
     req = {
       body: { ...testLocation },
