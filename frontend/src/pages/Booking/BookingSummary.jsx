@@ -5,6 +5,7 @@ import { BounceLoader } from 'react-spinners';
 import axiosInstance from '../../axiosConfig';
 import BookingSteps from './BookingSteps';
 import Button from '../../components/common/Button';
+import CarImage from '../../components/common/CarImage';
 import { useAuth } from '../../context/AuthContext';
 import { authConfig, dateRangeDays, formatDay } from '../../helpers';
 
@@ -131,7 +132,7 @@ const BookingSummary = () => {
           <article className="booking-card flex-col items-stretch sm:items-stretch">
             <h2 className="font-semibold">Booking summary</h2>
             <div className="flex items-center gap-4">
-              <div className="card-image h-20 w-32" />
+              <CarImage car={car} className="h-20 w-32 shrink-0" />
               <div>
                 <p className="font-semibold">
                   {car.make} {car.model}

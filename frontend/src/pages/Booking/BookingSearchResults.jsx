@@ -6,6 +6,7 @@ import { BounceLoader } from 'react-spinners';
 import axiosInstance from '../../axiosConfig';
 import { dateRangeDays, formatDay } from '../../helpers';
 import Button from '../../components/common/Button';
+import CarImage from '../../components/common/CarImage';
 import BookingSteps from './BookingSteps';
 
 const BookingSearchResults = () => {
@@ -133,7 +134,7 @@ const BookingSearchResults = () => {
               const tags = (car.tags || []).filter((tag) => tag !== 'featured');
               return (
                 <article key={car._id} className="booking-card">
-                  <div className="card-image h-24 sm:w-36">{/* Placeholder */}</div>
+                  <CarImage car={car} className="h-24 shrink-0 sm:w-36" />
                   <div className="min-w-0 flex-1">
                     <h2 className="font-semibold">
                       {car.make} {car.model}

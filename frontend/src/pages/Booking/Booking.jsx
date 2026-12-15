@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import homeBanner from '../../assets/home-banner.jpg';
 import axiosInstance from '../../axiosConfig';
 import Button from '../../components/common/Button';
+import CarImage from '../../components/common/CarImage';
 import { showError } from '../../components/common/ErrorToast';
 
 const CAR_LIMIT = 8;
@@ -174,9 +175,7 @@ const Booking = () => {
                   key={car._id}
                   className="overflow-hidden rounded border border-line bg-surface shadow-md"
                 >
-                  <div className="flex h-32 items-center justify-center bg-subtle text-muted md:h-40 lg:h-52">
-                    {/* Placeholder image */}
-                  </div>
+                  <CarImage car={car} className="h-32 rounded-none md:h-40 lg:h-52" />
                   <div className="p-4">
                     <h3 className="font-semibold mb-2">
                       {car.make} {car.model}

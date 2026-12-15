@@ -7,6 +7,8 @@ const Car = require('../models/Car');
 const Location = require('../models/Location');
 
 const { STATUS, TAGS } = Car;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_BYTES = 1024 * 1024;
 
 const parseCar = async (car) => {
   const nickname = text(car.nickname);
@@ -44,8 +46,15 @@ const parseCar = async (car) => {
     return { error: { message: 'Location not found', field: 'location' } };
   }
 
-  // Tags - resolve tags to empty array if not an array or contains invalid tags
-  const tags = car.tags ?? [];
+  // Tags come through as an array, or as a JSON string on the upload form
+  let tags = car.tags ?? [];
+  if (typeof tags === 'string') {
+    try {
+      tags = JSON.parse(tags);
+    } catch (error) {
+      tags = [];
+    }
+  }
   if (!Array.isArray(tags) || tags.some((tag) => !TAGS.includes(tag))) {
     return { error: { message: 'Invalid tag', field: 'tags' } };
   }
@@ -152,9 +161,30 @@ const getCar = async (req, res) => {
   }
 };
 
+const readImage = (file) => {
+  if (!file) return {};
+  if (!IMAGE_TYPES.includes(file.mimetype) || file.size > MAX_IMAGE_BYTES) {
+    return {
+      error: {
+        message: 'Please choose a JPEG, PNG, or WebP image up to 1MB',
+        field: 'image',
+      },
+    };
+  }
+  return {
+    image: {
+      data: file.buffer,
+      contentType: file.mimetype,
+    },
+  };
+};
+
 const createCar = async (req, res) => {
   const parsedCar = await parseCar(req.body);
   if (parsedCar.error) return res.status(400).json(parsedCar.error);
+
+  const image = readImage(req.file);
+  if (image.error) return res.status(400).json(image.error);
 
   const isRegoUnique = await Car.findOne({ rego: parsedCar.values.rego });
   if (isRegoUnique) {
@@ -166,7 +196,7 @@ const createCar = async (req, res) => {
   }
 
   try {
-    const car = await Car.create(parsedCar.values);
+    const car = await Car.create({ ...parsedCar.values, ...image });
     await car.populate('location', 'code name');
     res.status(201).json(car);
   } catch (error) {
@@ -190,6 +220,9 @@ const updateCar = async (req, res) => {
   const parsedCar = await parseCar(req.body);
   if (parsedCar.error) return res.status(400).json(parsedCar.error);
 
+  const image = readImage(req.file);
+  if (image.error) return res.status(400).json(image.error);
+
   try {
     const car = await Car.findById(id);
     if (!car) return res.status(404).json({ message: 'Car not found' });
@@ -203,6 +236,7 @@ const updateCar = async (req, res) => {
       });
     }
     Object.assign(car, parsedCar.values);
+    if (image.image) car.image = image.image;
 
     await car.save();
     await car.populate('location', 'code name');
@@ -219,6 +253,25 @@ const updateCar = async (req, res) => {
   }
 };
 
+const getCarImage = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: 'Invalid car id' });
+  }
+
+  try {
+    const car = await Car.findById(id).select('+image.data');
+    if (!car || !car.image || !car.image.data) {
+      return res.status(404).json({ message: 'Car image not found' });
+    }
+    res.set('Content-Type', car.image.contentType);
+    res.set('Cache-Control', 'no-store');
+    res.send(car.image.data);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 const listTags = (req, res) => {
   res.json(TAGS);
 };
@@ -227,6 +280,7 @@ module.exports = {
   listCars,
   listFeaturedCars,
   getCar,
+  getCarImage,
   createCar,
   updateCar,
   listTags,

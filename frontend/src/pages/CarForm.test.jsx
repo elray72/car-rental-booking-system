@@ -127,22 +127,54 @@ describe('Car form', () => {
     await waitFor(() => {
       expect(axiosInstance.post).toHaveBeenCalledWith(
         '/api/cars',
-        {
-          nickname: testCar.nickname,
-          rego: testCar.rego,
-          make: testCar.make,
-          model: testCar.model,
-          year: testCar.year,
-          color: testCar.color,
-          dailyRate: testCar.dailyRate,
-          location: locationId,
-          tags: [],
-          status: 'Active',
-        },
-        authHeader,
+        expect.any(FormData),
+        expect.objectContaining({
+          headers: expect.objectContaining({ Authorization: 'Bearer token123' }),
+        }),
       );
     });
+    const body = axiosInstance.post.mock.calls[0][1];
+    expect(body.get('nickname')).toBe(testCar.nickname);
+    expect(body.get('rego')).toBe(testCar.rego);
+    expect(body.get('make')).toBe(testCar.make);
+    expect(body.get('model')).toBe(testCar.model);
+    expect(body.get('year')).toBe(String(testCar.year));
+    expect(body.get('color')).toBe(testCar.color);
+    expect(body.get('dailyRate')).toBe(String(testCar.dailyRate));
+    expect(body.get('location')).toBe(locationId);
+    expect(body.get('tags')).toBe('[]');
+    expect(body.get('status')).toBe('Active');
+    expect(body.get('image')).toBeNull();
     expect(mockNavigate).toHaveBeenCalledWith('/cars');
+  });
+
+  it('should show the picture after it is chosen', async () => {
+    const previewUrl = 'blob:car-preview';
+    const original = URL.createObjectURL;
+    URL.createObjectURL = jest.fn(() => previewUrl);
+    renderCarForm();
+
+    await screen.findByRole('heading', { name: /add car/i });
+    const file = new File(['img'], 'car.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText(/^image$/i), { target: { files: [file] } });
+
+    expect(screen.getByRole('img', { name: 'Car' })).toHaveAttribute('src', previewUrl);
+    URL.createObjectURL = original;
+  });
+
+  it('should reject a file that is not an image', async () => {
+    renderCarForm();
+
+    await screen.findByRole('heading', { name: /add car/i });
+    fillCarForm();
+    const file = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    fireEvent.change(screen.getByLabelText(/^image$/i), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: /add car/i }));
+
+    expect(
+      await screen.findByText(/please choose a jpeg, png, or webp image/i),
+    ).toBeInTheDocument();
+    expect(axiosInstance.post).not.toHaveBeenCalled();
   });
 
   it('should show an error when the rego already exists', async () => {
@@ -165,6 +197,7 @@ describe('Car form', () => {
 
   it('should load a car and save changes', async () => {
     mockParams = { id: carId };
+    jest.spyOn(window, 'alert').mockImplementation(() => {});
     axiosInstance.put.mockResolvedValue({ data: testCar });
     renderCarForm();
 
@@ -178,22 +211,17 @@ describe('Car form', () => {
     await waitFor(() => {
       expect(axiosInstance.put).toHaveBeenCalledWith(
         `/api/cars/${carId}`,
-        {
-          nickname: testCar.nickname,
-          rego: testCar.rego,
-          make: testCar.make,
-          model: testCar.model,
-          year: testCar.year,
-          color: testCar.color,
-          dailyRate: testCar.dailyRate,
-          location: locationId,
-          tags: ['small'],
-          status: 'Active',
-        },
-        authHeader,
+        expect.any(FormData),
+        expect.objectContaining({
+          headers: expect.objectContaining({ Authorization: 'Bearer token123' }),
+        }),
       );
     });
-    expect(mockNavigate).toHaveBeenCalledWith('/cars');
+    const body = axiosInstance.put.mock.calls[0][1];
+    expect(body.get('tags')).toBe(JSON.stringify(['small']));
+    expect(body.get('image')).toBeNull();
+    expect(window.alert).toHaveBeenCalledWith('Car saved.');
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('should show an error when the car cannot be loaded', async () => {

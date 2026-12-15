@@ -1,4 +1,5 @@
 import { dateRangeDays, formatDay } from '../../helpers';
+import CarImage from '../../components/common/CarImage';
 import StatusTag from '../../components/common/StatusTag';
 
 const BookingReceipt = ({ booking }) => {
@@ -18,6 +19,7 @@ const BookingReceipt = ({ booking }) => {
       </p>
       {booking.reference ? <p className="text-sm text-muted">{booking.reference}</p> : null}
       {booking.owner?.name ? <p className="text-sm">Customer: {booking.owner.name}</p> : null}
+      <CarImage car={car} className="md:max-w-[360px]" />
       <ul className="flex flex-col gap-3 text-sm my-1">
         <div className="flex justify-between gap-4">
           <div className="text-muted">Location</div>

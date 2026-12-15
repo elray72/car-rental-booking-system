@@ -34,6 +34,19 @@ const carSchema = new mongoose.Schema({
     default: [],
   },
   status: { type: String, enum: STATUS, default: 'Active' },
+  image: {
+    data: { type: Buffer, select: false },
+    contentType: { type: String },
+  },
+});
+
+// Keep the picture bytes out of JSON. The page loads them from the image route.
+carSchema.set('toJSON', {
+  transform(doc, ret) {
+    ret.hasImage = Boolean(ret.image && ret.image.contentType);
+    delete ret.image;
+    return ret;
+  },
 });
 
 module.exports = mongoose.model('Car', carSchema);
