@@ -1,0 +1,26 @@
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 20
+            - npm ci
+            - npm ci --omit=dev --prefix ../backend
+        build:
+          commands:
+            - npm run build
+            - mkdir -p .amplify-hosting/compute/default/frontend
+            - cp -r ../backend .amplify-hosting/compute/default/backend
+            - cp -r build .amplify-hosting/compute/default/frontend/build
+            - echo "MONGO_URI=$MONGO_URI" > .amplify-hosting/compute/default/backend/.env
+            - echo "JWT_SECRET=$JWT_SECRET" >> .amplify-hosting/compute/default/backend/.env
+            - echo "NODE_ENV=production" >> .amplify-hosting/compute/default/backend/.env
+            - echo "PORT=3000" >> .amplify-hosting/compute/default/backend/.env
+            - cp .amplify-hosting/compute/default/backend/.env .amplify-hosting/compute/default/.env
+            - echo '{"version":1,"framework":{"name":"express","version":"4.17.1"},"routes":[{"path":"/*","target":{"kind":"Compute","src":"default"}}],"computeResources":[{"name":"default","runtime":"nodejs20.x","entrypoint":"backend/server.js"}]}' > .amplify-hosting/deploy-manifest.json
+      artifacts:
+        baseDirectory: .amplify-hosting
+        files:
+          - '**/*'
