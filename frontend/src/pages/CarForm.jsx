@@ -8,6 +8,14 @@ import Form from '../components/form/Form';
 import { useAuth } from '../context/AuthContext';
 import { authConfig } from '../helpers';
 
+const MAX_IMAGE_BYTES = 1024 * 1024;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+const apiBase =
+  process.env.REACT_APP_API_URL !== undefined
+    ? process.env.REACT_APP_API_URL
+    : 'http://localhost:5001';
+
 const schema = z.object({
   nickname: z.string().min(1, 'Nickname is required'),
   rego: z.string().min(1, 'Rego is required'),
@@ -19,6 +27,32 @@ const schema = z.object({
   location: z.string().min(1, 'Location is required'),
   tags: z.array(z.string()),
   status: z.enum(['Active', 'Retired'], { error: 'Status must be Active or Retired' }),
+  image: z.any().optional(),
+});
+
+const buildCarData = (data) => {
+  const formData = new FormData();
+  formData.append('nickname', data.nickname);
+  formData.append('rego', data.rego);
+  formData.append('make', data.make);
+  formData.append('model', data.model);
+  formData.append('year', data.year);
+  formData.append('color', data.color);
+  formData.append('dailyRate', data.dailyRate);
+  formData.append('location', data.location);
+  formData.append('tags', JSON.stringify(data.tags || []));
+  formData.append('status', data.status);
+
+  const file = data.image?.[0];
+  if (file) formData.append('image', file);
+  return formData;
+};
+
+const uploadConfig = (token) => ({
+  headers: {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'multipart/form-data',
+  },
 });
 
 const CarForm = () => {
@@ -63,6 +97,17 @@ const CarForm = () => {
     { name: 'color', label: 'Colour', type: 'text' },
     { name: 'dailyRate', label: 'Daily rate', type: 'number' },
     {
+      name: 'image',
+      label: 'Image',
+      type: 'file',
+      accept: 'image/jpeg,image/png,image/webp',
+      hint: carId
+        ? 'JPEG, PNG, or WebP. Max 1MB. Leave empty to keep the current image.'
+        : 'JPEG, PNG, or WebP. Max 1MB.',
+      previewSrc: carId ? `${apiBase}/api/cars/${carId}/image` : '',
+      previewAlt: car ? `${car.make} ${car.model}` : 'Car',
+    },
+    {
       name: 'location',
       label: 'Location',
       type: 'select',
@@ -84,16 +129,28 @@ const CarForm = () => {
   ];
 
   const handleSubmit = async (data, setError) => {
+    const file = data.image?.[0];
+    if (file && !IMAGE_TYPES.includes(file.type)) {
+      setError('image', { message: 'Please choose a JPEG, PNG, or WebP image' });
+      return;
+    }
+    if (file && file.size > MAX_IMAGE_BYTES) {
+      setError('image', { message: 'Image must be 1MB or smaller' });
+      return;
+    }
+
+    const carData = buildCarData(data);
+
     try {
       // Add car
       if (!carId) {
-        await axiosInstance.post('/api/cars', data, authConfig(user.token));
+        await axiosInstance.post('/api/cars', carData, uploadConfig(user.token));
         navigate('/cars');
         return;
       }
 
       // Edit car
-      await axiosInstance.put(`/api/cars/${carId}`, data, authConfig(user.token));
+      await axiosInstance.put(`/api/cars/${carId}`, carData, uploadConfig(user.token));
       navigate('/cars');
     } catch (error) {
       const { message, field } = error.response?.data || {};
