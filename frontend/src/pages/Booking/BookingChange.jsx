@@ -22,6 +22,8 @@ const BookingChange = () => {
   // Change booking details
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [locationCode, setLocationCode] = useState('');
+  const [locations, setLocations] = useState([]);
   const [carId, setCarId] = useState('');
   const [changingCar, setChangingCar] = useState(false);
   const [carOptions, setCarOptions] = useState([]);
@@ -38,6 +40,7 @@ const BookingChange = () => {
         setBooking(nextBooking);
         setStartDate(formatDay(nextBooking.startDate, 'yyyy-MM-dd'));
         setEndDate(formatDay(nextBooking.endDate, 'yyyy-MM-dd'));
+        setLocationCode(nextBooking.car?.location?.code || '');
         setCarId(nextBooking.car?._id || '');
       } catch (err) {
         setError(err.response?.data?.message || 'Unable to load this booking.');
@@ -49,9 +52,22 @@ const BookingChange = () => {
     fetchBooking();
   }, [id, user.token]);
 
+  useEffect(() => {
+    const fetchLocations = async () => {
+      try {
+        const response = await axiosInstance.get('/api/locations');
+        setLocations(response.data);
+      } catch (err) {
+        setSaveError(err.response?.data?.message || 'Unable to load locations.');
+      }
+    };
+
+    fetchLocations();
+  }, []);
+
   // Handle booking changes
   useEffect(() => {
-    if (!changingCar || !booking?.car?.location?.code) return undefined;
+    if (!changingCar || !locationCode) return undefined;
     if (!startDate || !endDate || endDate < startDate) return undefined;
     let cancelled = false;
 
@@ -60,7 +76,7 @@ const BookingChange = () => {
       try {
         const response = await axiosInstance.get('/api/cars/available', {
           params: {
-            location: booking.car.location.code,
+            location: locationCode,
             start: startDate,
             end: endDate,
           },
@@ -68,13 +84,19 @@ const BookingChange = () => {
 
         const current = booking.car;
         const available = response.data || [];
-        const includesCurrent = available.some((car) => car._id === current._id);
-        const options = [...(includesCurrent ? available : [current, ...available])].sort(
-          (a, b) => a.dailyRate - b.dailyRate,
-        );
+        const sameLocation = current?.location?.code === locationCode;
+        const includesCurrent = available.some((car) => car._id === current?._id);
+        const options = [
+          ...(sameLocation && current && !includesCurrent ? [current] : []),
+          ...available,
+        ].sort((a, b) => a.dailyRate - b.dailyRate);
 
         if (!cancelled) {
           setCarOptions(options);
+          setCarId((selected) => {
+            if (options.some((car) => car._id === selected)) return selected;
+            return options[0]?._id || '';
+          });
         }
       } catch (err) {
         if (!cancelled) {
@@ -91,7 +113,7 @@ const BookingChange = () => {
     return () => {
       cancelled = true;
     };
-  }, [changingCar, startDate, endDate, booking]);
+  }, [changingCar, startDate, endDate, locationCode, booking]);
 
   const handleSave = async (event) => {
     event.preventDefault();
@@ -136,7 +158,7 @@ const BookingChange = () => {
             <MyBookingItem booking={booking} hideActions />
             {booking.status === 'Confirmed' ? (
               <form className="booking-card relative flex-col items-stretch" onSubmit={handleSave}>
-                <h2 className="text-lg font-semibold">Change dates or car</h2>
+                <h2 className="text-lg font-semibold">Change dates, car or location</h2>
                 <div className="flex flex-col gap-4 sm:flex-row">
                   <label className="flex flex-1 flex-col gap-2 text-sm">
                     <span className="font-medium">Pickup date</span>
@@ -157,8 +179,26 @@ const BookingChange = () => {
                     />
                   </label>
                 </div>
+                <label className="flex flex-col gap-2 text-sm">
+                  <span className="font-medium">Location</span>
+                  <select
+                    className="field font-normal"
+                    aria-label="Location"
+                    value={locationCode}
+                    onChange={(event) => {
+                      setLocationCode(event.target.value);
+                      setChangingCar(true);
+                    }}
+                  >
+                    {locations.map((location) => (
+                      <option key={location._id} value={location.code}>
+                        {location.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <div className="flex flex-col gap-2 text-sm">
-                  <label for="car" className="font-medium">
+                  <label htmlFor="car" className="font-medium">
                     Car
                   </label>
                   {changingCar ? (
