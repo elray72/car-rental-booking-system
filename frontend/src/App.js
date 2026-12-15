@@ -10,6 +10,7 @@ import BookingDetail from './pages/Booking/BookingDetail';
 import BookingSearchResults from './pages/Booking/BookingSearchResults';
 import BookingSummary from './pages/Booking/BookingSummary';
 import MyBookings from './pages/Booking/MyBookings';
+import AllBookings from './pages/AllBookings';
 import Cars from './pages/Cars';
 import CarForm from './pages/CarForm';
 import Locations from './pages/Locations';
@@ -65,6 +66,14 @@ function App() {
         />
 
         {/* Staff routes (can also be used by admin) */}
+        <Route
+          path="/bookings/all"
+          element={
+            <ProtectedRoute role={['admin', 'staff']}>
+              <AllBookings />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/cars"
           element={

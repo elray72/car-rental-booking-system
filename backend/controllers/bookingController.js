@@ -1,8 +1,49 @@
 const mongoose = require('mongoose');
 
-const { parseDateRange } = require('../common/dates');
+const { parseDateRange, parseDay } = require('../common/dates');
 const Booking = require('../models/Booking');
 const Car = require('../models/Car');
+const User = require('../models/User');
+
+const PAGE_SIZE = 20;
+
+// Confirmed bookings are upcoming, active or completed based on today's date.
+const listStatus = (booking) => {
+  if (booking.status === 'Cancelled') return 'cancelled';
+
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const start = new Date(booking.startDate);
+  const end = new Date(booking.endDate);
+
+  if (start > today) return 'upcoming';
+  if (end < today) return 'completed';
+  return 'active';
+};
+
+const rentalDays = (startDate, endDate) => {
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const days = Math.round((new Date(endDate) - new Date(startDate)) / msPerDay);
+  return days > 0 ? days : 1;
+};
+
+const makeReference = () => {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let reference = 'BK-';
+  for (let i = 0; i < 6; i += 1) {
+    reference += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return reference;
+};
+
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const sameId = (left, right) => String(left?._id || left) === String(right?._id || right);
+
+const canAccessBooking = (booking, user) => {
+  if (sameId(booking.owner, user._id)) return true;
+  return user.role === 'admin' || user.role === 'staff';
+};
 
 const createBooking = async (req, res) => {
   const carId = req.body.car;
@@ -31,6 +72,7 @@ const createBooking = async (req, res) => {
     }
 
     const booking = await Booking.create({
+      reference: makeReference(),
       owner: req.user._id,
       car: carId,
       startDate: dates.startDate,
@@ -74,12 +116,15 @@ const getBooking = async (req, res) => {
   }
 
   try {
-    const booking = await Booking.findById(id).populate({
-      path: 'car',
-      populate: { path: 'location', select: 'code name' },
-    });
+    const booking = await Booking.findById(id).populate([
+      {
+        path: 'car',
+        populate: { path: 'location', select: 'code name' },
+      },
+      { path: 'owner', select: 'name email' },
+    ]);
 
-    if (!booking || String(booking.owner) !== String(req.user._id)) {
+    if (!booking || !canAccessBooking(booking, req.user)) {
       return res.status(404).json({ message: 'Booking not found' });
     }
 
@@ -105,7 +150,7 @@ const updateBooking = async (req, res) => {
 
   try {
     const booking = await Booking.findById(id);
-    if (!booking || String(booking.owner) !== String(req.user._id)) {
+    if (!booking || !canAccessBooking(booking, req.user)) {
       return res.status(404).json({ message: 'Booking not found' });
     }
 
@@ -153,7 +198,7 @@ const cancelBooking = async (req, res) => {
 
   try {
     const booking = await Booking.findById(id);
-    if (!booking || String(booking.owner) !== String(req.user._id)) {
+    if (!booking || !canAccessBooking(booking, req.user)) {
       return res.status(404).json({ message: 'Booking not found' });
     }
 
@@ -174,4 +219,100 @@ const cancelBooking = async (req, res) => {
   }
 };
 
-module.exports = { createBooking, getMyBookings, getBooking, updateBooking, cancelBooking };
+const getAllBookings = async (req, res) => {
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const filter = {};
+  const and = [];
+
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  if (req.query.status === 'cancelled') {
+    filter.status = 'Cancelled';
+  } else if (req.query.status === 'upcoming') {
+    filter.status = 'Confirmed';
+    and.push({ startDate: { $gt: today } });
+  } else if (req.query.status === 'active') {
+    filter.status = 'Confirmed';
+    and.push({ startDate: { $lte: today } });
+    and.push({ endDate: { $gte: today } });
+  } else if (req.query.status === 'completed') {
+    filter.status = 'Confirmed';
+    and.push({ endDate: { $lt: today } });
+  }
+
+  if (req.query.from) {
+    const from = parseDay(req.query.from);
+    if (!from.isValid) return res.status(400).json({ message: 'Please enter a valid date range' });
+    and.push({ startDate: { $gte: from.toJSDate() } });
+  }
+  if (req.query.to) {
+    const to = parseDay(req.query.to);
+    if (!to.isValid) return res.status(400).json({ message: 'Please enter a valid date range' });
+    and.push({ startDate: { $lte: to.toJSDate() } });
+  }
+
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+
+  try {
+    if (req.query.location) {
+      if (!mongoose.Types.ObjectId.isValid(req.query.location)) {
+        return res.json({ bookings: [], page, totalPages: 1, total: 0 });
+      }
+      const cars = await Car.find({ location: req.query.location }).select('_id');
+      filter.car = { $in: cars.map((car) => car._id) };
+    }
+
+    if (search) {
+      const customers = await User.find({
+        name: { $regex: escapeRegex(search), $options: 'i' },
+      }).select('_id');
+      and.push({
+        $or: [
+          { owner: { $in: customers.map((customer) => customer._id) } },
+          { reference: { $regex: escapeRegex(search), $options: 'i' } },
+        ],
+      });
+    }
+
+    if (and.length > 0) filter.$and = and;
+
+    const total = await Booking.countDocuments(filter);
+    const bookings = await Booking.find(filter)
+      .sort({ startDate: -1 })
+      .skip((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .populate('owner', 'name email')
+      .populate({
+        path: 'car',
+        populate: { path: 'location', select: 'code name' },
+      });
+
+    const items = bookings.map((booking) => {
+      const item = booking.toObject ? booking.toObject() : booking;
+      return {
+        ...item,
+        listStatus: listStatus(item),
+        price: (item.car?.dailyRate || 0) * rentalDays(item.startDate, item.endDate),
+      };
+    });
+
+    res.json({
+      bookings: items,
+      page,
+      totalPages: Math.ceil(total / PAGE_SIZE) || 1,
+      total,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = {
+  createBooking,
+  getMyBookings,
+  getBooking,
+  updateBooking,
+  cancelBooking,
+  getAllBookings,
+};

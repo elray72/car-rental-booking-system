@@ -47,9 +47,9 @@ const Navbar = () => {
 
   const renderAdminMenu = () => {
     return (
-      <>
-        <Link to="/bookings" className="nav-link mr-4">
-          My bookings
+      <div className="flex items-center">
+        <Link to="/bookings/all" className="nav-link mr-4">
+          Bookings
         </Link>
         <Link to="/cars" className="nav-link mr-4">
           Cars
@@ -57,13 +57,17 @@ const Navbar = () => {
         <Link to="/locations" className="nav-link mr-4">
           Locations
         </Link>
+        <span className="mr-4 h-6 w-px bg-gray-300" aria-hidden="true" />
+        <Link to="/bookings" className="nav-link mr-4">
+          My bookings
+        </Link>
         <Link to="/profile" className="nav-link mr-4">
           Profile
         </Link>
         <Button variant="secondary" onClick={handleLogout}>
           Logout
         </Button>
-      </>
+      </div>
     );
   };
 
@@ -71,7 +75,10 @@ const Navbar = () => {
     return (
       <>
         <Link to="/" className="nav-link mr-4">
-          My bookings
+          Book a car
+        </Link>
+        <Link to="/bookings/all" className="nav-link mr-4">
+          Bookings
         </Link>
         <Link to="/cars" className="nav-link mr-4">
           Cars

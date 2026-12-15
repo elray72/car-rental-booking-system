@@ -4,11 +4,13 @@ const sinon = require('sinon');
 const {
   cancelBooking,
   createBooking,
+  getAllBookings,
   getBooking,
   getMyBookings,
 } = require('../controllers/bookingController');
 const Booking = require('../models/Booking');
 const Car = require('../models/Car');
+const User = require('../models/User');
 
 const userId = 'test-user-id';
 const carId = 'test-car-id1';
@@ -148,6 +150,85 @@ describe('Booking controller', () => {
 
       expect(res.status.calledWith(404)).to.be.true;
       expect(res.json.calledWith({ message: 'Booking not found' })).to.be.true;
+    });
+
+    it('should return the booking when the user is staff', async () => {
+      req.user.role = 'staff';
+      const booking = { _id: bookingId, owner: 'someone-else' };
+      const populate = sandbox.stub().resolves(booking);
+      sandbox.stub(Booking, 'findById').returns({ populate });
+
+      await getBooking(req, res);
+
+      expect(res.json.calledWith(booking)).to.be.true;
+    });
+  });
+
+  describe('When listing all bookings', () => {
+    const chainResult = (bookings) => {
+      const populateCar = sandbox.stub().resolves(bookings);
+      const populateOwner = sandbox.stub().returns({ populate: populateCar });
+      const limit = sandbox.stub().returns({ populate: populateOwner });
+      const skip = sandbox.stub().returns({ limit });
+      const sort = sandbox.stub().returns({ skip });
+      return { sort, skip };
+    };
+
+    it('should return bookings sorted by pickup date, newest first', async () => {
+      const startDate = new Date();
+      startDate.setUTCDate(startDate.getUTCDate() + 10);
+      startDate.setUTCHours(0, 0, 0, 0);
+      const endDate = new Date(startDate);
+      endDate.setUTCDate(endDate.getUTCDate() + 3);
+      const bookings = [
+        {
+          _id: bookingId,
+          reference: 'BK-ABC123',
+          status: 'Confirmed',
+          startDate,
+          endDate,
+          car: { dailyRate: 50 },
+        },
+      ];
+      sandbox.stub(Booking, 'countDocuments').resolves(1);
+      const chain = chainResult(bookings);
+      sandbox.stub(Booking, 'find').returns(chain);
+
+      req.query = {};
+      await getAllBookings(req, res);
+
+      expect(chain.sort.calledWith({ startDate: -1 })).to.be.true;
+      expect(res.json.firstCall.args[0].bookings[0]).to.include({
+        reference: 'BK-ABC123',
+        listStatus: 'upcoming',
+        price: 150,
+      });
+      expect(res.json.firstCall.args[0].page).to.equal(1);
+    });
+
+    it('should filter cancelled bookings', async () => {
+      sandbox.stub(Booking, 'countDocuments').resolves(0);
+      sandbox.stub(Booking, 'find').returns(chainResult([]));
+
+      req.query = { status: 'cancelled' };
+      await getAllBookings(req, res);
+
+      expect(Booking.find.firstCall.args[0]).to.include({ status: 'Cancelled' });
+    });
+
+    it('should search by customer name or booking reference', async () => {
+      sandbox.stub(User, 'find').returns({
+        select: sandbox.stub().resolves([{ _id: userId }]),
+      });
+      sandbox.stub(Booking, 'countDocuments').resolves(0);
+      sandbox.stub(Booking, 'find').returns(chainResult([]));
+
+      req.query = { search: 'BK-ABC' };
+      await getAllBookings(req, res);
+
+      const filter = Booking.find.firstCall.args[0];
+      expect(filter.$and[0].$or[0].owner.$in).to.deep.equal([userId]);
+      expect(filter.$and[0].$or[1].reference.$regex).to.equal('BK-ABC');
     });
   });
 

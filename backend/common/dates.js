@@ -22,4 +22,4 @@ const parseDateRange = (start, end) => {
   return { startDate: startDate.toJSDate(), endDate: endDate.toJSDate() };
 };
 
-module.exports = { parseDateRange };
+module.exports = { parseDateRange, parseDay };
