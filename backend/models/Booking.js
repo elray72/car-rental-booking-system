@@ -4,6 +4,7 @@ const STATUS = ['Confirmed', 'Cancelled'];
 
 const bookingSchema = new mongoose.Schema(
   {
+    reference: { type: String, unique: true, sparse: true },
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     car: { type: mongoose.Schema.Types.ObjectId, ref: 'Car', required: true },
     startDate: { type: Date, required: true },
