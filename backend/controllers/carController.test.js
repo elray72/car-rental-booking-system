@@ -2,7 +2,15 @@ const { expect } = require('chai');
 const mongoose = require('mongoose');
 const sinon = require('sinon');
 
-const { listCars, getCar, createCar, updateCar, listTags } = require('../controllers/carController');
+const {
+  listCars,
+  getCar,
+  createCar,
+  updateCar,
+  listTags,
+  findAvailableCars,
+} = require('../controllers/carController');
+const Booking = require('../models/Booking');
 const Car = require('../models/Car');
 const Location = require('../models/Location');
 
@@ -59,6 +67,29 @@ describe('Car controller', () => {
 
   afterEach(() => {
     sandbox.restore();
+  });
+
+  describe('When finding available cars', () => {
+    it('should leave out cars that still have a confirmed booking', async () => {
+      req.query = { location: 'bne', start: '2026-12-20', end: '2026-12-23' };
+      sandbox.stub(Location, 'findOne').resolves({ _id: locationId, code: 'BNE' });
+
+      const select = sandbox.stub().resolves([{ _id: carId }]);
+      const sort = sandbox.stub().resolves([{ _id: 'free-car', make: 'Toyota' }]);
+      const populate = sandbox.stub().returns({ sort });
+      const findCars = sandbox.stub(Car, 'find');
+      findCars.onFirstCall().returns({ select });
+      findCars.onSecondCall().returns({ populate });
+
+      const distinct = sandbox.stub().resolves([carId]);
+      sandbox.stub(Booking, 'find').returns({ distinct });
+
+      await findAvailableCars(req, res);
+
+      expect(Booking.find.firstCall.args[0].status).to.equal('Confirmed');
+      expect(findCars.secondCall.args[0]._id.$nin).to.deep.equal([carId]);
+      expect(res.json.calledWith([{ _id: 'free-car', make: 'Toyota' }])).to.be.true;
+    });
   });
 
   describe('When listing cars', () => {

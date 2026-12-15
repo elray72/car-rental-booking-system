@@ -7,6 +7,7 @@ const {
   getAllBookings,
   getBooking,
   getMyBookings,
+  updateBooking,
 } = require('../controllers/bookingController');
 const Booking = require('../models/Booking');
 const Car = require('../models/Car');
@@ -232,7 +233,120 @@ describe('Booking controller', () => {
     });
   });
 
+  describe('When updating a booking', () => {
+    const confirmedBooking = () => ({
+      _id: bookingId,
+      owner: 'someone-else',
+      status: 'Confirmed',
+      car: carId,
+      save: sandbox.stub().resolves(),
+      populate: sandbox.stub().resolvesThis(),
+    });
+
+    it('should let staff change the dates and car', async () => {
+      req.user.role = 'staff';
+      const booking = confirmedBooking();
+      sandbox.stub(Booking, 'findById').resolves(booking);
+      sandbox.stub(Car, 'findOne').resolves(activeCar);
+      sandbox.stub(Booking, 'findOne').resolves(null);
+
+      await updateBooking(req, res);
+
+      expect(booking.save.calledOnce).to.be.true;
+      expect(booking.car).to.equal(carId);
+      expect(res.json.calledWith(booking)).to.be.true;
+    });
+
+    it('should let an admin change another customers booking', async () => {
+      req.user.role = 'admin';
+      const booking = confirmedBooking();
+      sandbox.stub(Booking, 'findById').resolves(booking);
+      sandbox.stub(Car, 'findOne').resolves(activeCar);
+      sandbox.stub(Booking, 'findOne').resolves(null);
+
+      await updateBooking(req, res);
+
+      expect(res.json.calledWith(booking)).to.be.true;
+    });
+
+    it('should return 404 when a customer changes another customers booking', async () => {
+      req.user.role = 'customer';
+      sandbox.stub(Booking, 'findById').resolves(confirmedBooking());
+
+      await updateBooking(req, res);
+
+      expect(res.status.calledWith(404)).to.be.true;
+      expect(res.json.calledWith({ message: 'Booking not found' })).to.be.true;
+    });
+
+    it('should return 400 when the dates are invalid', async () => {
+      req.body.startDate = '2026-12-23';
+      req.body.endDate = '2026-12-20';
+
+      await updateBooking(req, res);
+
+      expect(res.status.calledWith(400)).to.be.true;
+      expect(res.json.calledWith({ message: 'Return date must be on or after the pickup date' }))
+        .to.be.true;
+    });
+
+    it('should return 400 when the car is missing', async () => {
+      req.body.car = '';
+
+      await updateBooking(req, res);
+
+      expect(res.status.calledWith(400)).to.be.true;
+      expect(res.json.calledWith({ message: 'A valid car is required to create a booking' })).to.be
+        .true;
+    });
+
+    it('should reject a change that double books the car', async () => {
+      req.user.role = 'staff';
+      const booking = confirmedBooking();
+      sandbox.stub(Booking, 'findById').resolves(booking);
+      sandbox.stub(Car, 'findOne').resolves(activeCar);
+      sandbox.stub(Booking, 'findOne').resolves({ _id: 'other-booking', status: 'Confirmed' });
+
+      await updateBooking(req, res);
+
+      expect(res.status.calledWith(409)).to.be.true;
+      expect(res.json.calledWith({ message: 'This car is not available on the selected dates' })).to
+        .be.true;
+      expect(booking.save.called).to.be.false;
+    });
+
+    it('should ignore cancelled bookings when checking for a double booking', async () => {
+      req.user.role = 'staff';
+      const booking = confirmedBooking();
+      sandbox.stub(Booking, 'findById').resolves(booking);
+      sandbox.stub(Car, 'findOne').resolves(activeCar);
+      sandbox.stub(Booking, 'findOne').resolves(null);
+
+      await updateBooking(req, res);
+
+      expect(Booking.findOne.firstCall.args[0].status).to.equal('Confirmed');
+      expect(booking.save.calledOnce).to.be.true;
+    });
+  });
+
   describe('When cancelling a booking', () => {
+    it('should let staff cancel another customers booking', async () => {
+      req.user.role = 'staff';
+      const booking = {
+        _id: bookingId,
+        owner: 'someone-else',
+        status: 'Confirmed',
+        save: sandbox.stub().resolves(),
+        populate: sandbox.stub().resolvesThis(),
+      };
+      sandbox.stub(Booking, 'findById').resolves(booking);
+
+      await cancelBooking(req, res);
+
+      expect(booking.status).to.equal('Cancelled');
+      expect(res.json.calledWith(booking)).to.be.true;
+    });
+
     it('should mark the booking as cancelled', async () => {
       const booking = {
         _id: bookingId,
