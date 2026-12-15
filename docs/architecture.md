@@ -9,7 +9,7 @@ Sunshine Car Rentals is a React web application with an Express API backend, con
 
 ### Production environment
 
-The production environment is an Ubuntu instance on AWS EC2. In production, Express serves the frontend and the API from one process on Port `5001` and is managed by the `PM2` process manager. PM2 is a daemon process manager for Node.js. It was chosen just as an easy way to keep the application running after terminal session has ended.
+The main production environment is AWS Amplify Hosting, where Express runs as compute and serves the frontend and the API from the same origin. See [deployment.md](deployment.md). The secondary environment is described below.
 
 ### Roles
 

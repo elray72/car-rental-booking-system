@@ -7,11 +7,16 @@ applications:
           commands:
             - nvm use 20
             - npm ci
-            - npm ci --omit=dev --prefix ../backend
+            - npm ci --prefix ../backend
         build:
           commands:
             - test -n "$MONGO_URI"
+            - npm run lint --prefix ../backend
+            - npm test --prefix ../backend
+            - npm run lint
+            - CI=true npm test -- --watchAll=false --forceExit
             - npm run build
+            - npm prune --omit=dev --prefix ../backend
             - mkdir -p .amplify-hosting/compute/default/frontend
             - cp -r ../backend .amplify-hosting/compute/default/backend
             - cp -r build .amplify-hosting/compute/default/frontend/build

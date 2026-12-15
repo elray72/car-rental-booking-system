@@ -4,7 +4,7 @@ Car Rental Booking System for Sunshine Cars. Written in JavaScript on React, Exp
 
 | Config           | Value                                            |
 | ---------------- | ------------------------------------------------ |
-| Website url:     | [http://3.25.252.235:5002/](http://3.25.252.235:5002/) |
+| Website url:     | [https://main.d32eujhaxx21xm.amplifyapp.com/](https://main.d32eujhaxx21xm.amplifyapp.com/) |
 | AWS Instance Id: | i-01ee5572f701b71df                              |
 
 ---
@@ -20,6 +20,7 @@ Car Rental Booking System for Sunshine Cars. Written in JavaScript on React, Exp
 | Requirements diagram source     | [docs/assets/crbs-requirements.drawio](docs/assets/crbs-requirements.drawio)                                                                                                                                                                                                                          |
 | Booking sequence diagram        | [crbs-sequence.drawio](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&title=crbs-sequence.drawio&dark=auto#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Felray72%2Fcar-rental-booking-system%2Fmain%2Fdocs%2Fassets%2Fcrbs-sequence.drawio)             |
 | Booking sequence diagram source | [docs/assets/crbs-sequence.drawio](docs/assets/crbs-sequence.drawio)                                                                                                                                                                                                                                  |
+| Deployment                      | [docs/deployment.md](docs/deployment.md) |
 | Architecture                    | [docs/architecture.md](docs/architecture.md)                                                                                                                                                                                                                                                          |
 
 https://www.figma.com/proto/KRkjJrorSidIh7SJbr90Dh/Car-Rental-Booking-System?page-id=0%3A1&node-id=54-2&p=f&viewport=-3045%2C-287%2C0.54&t=LUzQd8EePltRW6GU-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=54%3A2
@@ -75,20 +76,7 @@ npm start
 
 ### Running online
 
-During this phase, there is a limitation where only approved IP addresses can access the url at: [http://3.27.4.65:5001/](http://3.27.4.65:5001/). To set this up, do the following in AWS:
-
-1. Log into AWS using [https://d-97671c4bd0.awsapps.com/start/#/](https://d-97671c4bd0.awsapps.com/start/#/)
-2. Navigate to the instance details at `EC2` -> `Instances` -> `i-01ee5572f701b71df` or
-   - [https://ap-southeast-2.console.aws.amazon.com/ec2/home?region=ap-southeast-2#InstanceDetails:instanceId=i-01ee5572f701b71df](https://ap-southeast-2.console.aws.amazon.com/ec2/home?region=ap-southeast-2#InstanceDetails:instanceId=i-01ee5572f701b71df)
-3. Scroll to the bottom and click the `Security` tab.
-4. Find `sg-09db074a975e0828f` and click that or
-   - [https://ap-southeast-2.console.aws.amazon.com/ec2/home?region=ap-southeast-2#SecurityGroup:securityGroupId=sg-09db074a975e0828f](https://ap-southeast-2.console.aws.amazon.com/ec2/home?region=ap-southeast-2#SecurityGroup:securityGroupId=sg-09db074a975e0828f)
-5. Click `Edit inbound rules` - this project is related to `Ray-CRBS` in the description.
-6. Add the following config (by clicking `Add rule`)
-   - Type: `Custom TCP`
-   - Port range: `5001`
-   - Source type: `My IP`
-7. Click `Save rules`. Yous should be able to access [http://3.27.4.65:5001/](http://3.27.4.65:5001/)
+The main site runs on AWS Amplify Hosting at [https://main.d32eujhaxx21xm.amplifyapp.com/](https://main.d32eujhaxx21xm.amplifyapp.com/) and needs no IP approval. Setup and troubleshooting are in [docs/deployment.md](docs/deployment.md).
 
 ---
 
@@ -98,10 +86,12 @@ Assumptions - this guide assumes that you have set up your MongoDB instance, you
 
 #### Instance details
 
+This is no longer relevant given the amplify deployment but kept for historical purposes.
+
 | Property            | Value                 |
 | ------------------- | --------------------- |
 | Instance id         | `i-01ee5572f701b71df` |
-| Public IPv4 address | `3.27.4.65`           |
+| Public IPv4 address | `52.65.216.208`           |
 | Port                | `5001`                |
 
 #### Pem key setup
@@ -120,7 +110,7 @@ chmod 400 car-rental-key.pem
 3. SSH into your Ubuntu box
 
 ```sh
-ssh -i car-rental-key.pem ubuntu@3.27.4.65
+ssh -i car-rental-key.pem ubuntu@52.65.216.208
 ```
 
 4. Update your Ubuntu instance to latest
@@ -257,7 +247,7 @@ curl -s http://127.0.0.1:5001/api/health
 # {"status":"ok","database":"connected","uptime":4347.431915644}
 ```
 
-4. Test accesing your wesbite on [http://3.27.4.65:5001/](http://3.27.4.65:5001/)
+4. Test accesing your wesbite on [http://52.65.216.208:5001/](http://52.65.216.208:5001/)
 
 ### Deployment - Updating your app
 
@@ -266,7 +256,7 @@ To update your code to the latest git version, ssh bac
 Terminal:
 
 ```sh
-ssh -i car-rental-key.pem ubuntu@3.27.4.65
+ssh -i car-rental-key.pem ubuntu@52.65.216.208
 ```
 
 SSH:
@@ -296,5 +286,5 @@ pm2 restart sunshine-cars
    - Ability to change customers booking details
 5. Tests - tests have been purposely omitted tro be done in Sprint 3, exceptions are:
    - Login and registration flow
-6. Deployments are manual - CI/CD pipeline has not yet been implemented
+6. Deployments to the Amplify site are automatic on every push to `main`.
 7. Non public pages are only very mildly styled - they will be updated at a later date.
