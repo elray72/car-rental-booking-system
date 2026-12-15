@@ -16,6 +16,8 @@ const BookingReceipt = ({ booking }) => {
       <p className="font-semibold">
         {car?.make} {car?.model}
       </p>
+      {booking.reference ? <p className="text-sm text-muted">{booking.reference}</p> : null}
+      {booking.owner?.name ? <p className="text-sm">Customer: {booking.owner.name}</p> : null}
       <ul className="flex flex-col gap-3 text-sm my-1">
         <div className="flex justify-between gap-4">
           <div className="text-muted">Location</div>

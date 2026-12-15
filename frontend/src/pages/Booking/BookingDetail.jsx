@@ -76,19 +76,24 @@ const BookingDetail = () => {
                 {cancelError}
               </p>
             ) : null}
-            {booking.status === 'Confirmed' ? (
-              <div className="flex flex-wrap justify-start gap-3">
-                <Link className="button-link-secondary w-fit mr-auto" to={`/bookings`}>
-                  Back
-                </Link>
-                <Button variant="secondary" onClick={handleCancel} disabled={cancelLoading}>
-                  Cancel booking
-                </Button>
-                <Link className="button-link w-fit" to={`/booking/${id}/change`}>
-                  Change booking
-                </Link>
-              </div>
-            ) : null}
+            <div className="flex flex-wrap justify-start gap-3">
+              <Link
+                className="button-link-secondary w-fit mr-auto"
+                to={user?.role === 'customer' ? '/bookings' : '/bookings/all'}
+              >
+                Back
+              </Link>
+              {booking.status === 'Confirmed' ? (
+                <>
+                  <Button variant="secondary" onClick={handleCancel} disabled={cancelLoading}>
+                    Cancel booking
+                  </Button>
+                  <Link className="button-link w-fit" to={`/booking/${id}/change`}>
+                    Change booking
+                  </Link>
+                </>
+              ) : null}
+            </div>
           </>
         ) : null}
       </div>

@@ -5,7 +5,7 @@ const Booking = require('../models/Booking');
 const Car = require('../models/Car');
 const User = require('../models/User');
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
 
 // Confirmed bookings are upcoming, active or completed based on today's date.
 const listStatus = (booking) => {
