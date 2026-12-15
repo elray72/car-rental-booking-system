@@ -10,6 +10,7 @@ applications:
             - npm ci --omit=dev --prefix ../backend
         build:
           commands:
+            - test -n "$MONGO_URI"
             - npm run build
             - mkdir -p .amplify-hosting/compute/default/frontend
             - cp -r ../backend .amplify-hosting/compute/default/backend

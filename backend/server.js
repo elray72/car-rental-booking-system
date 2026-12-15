@@ -5,7 +5,7 @@ const cors = require('cors');
 const connectDB = require('./config/db');
 const mongoose = require('mongoose');
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 app.use(cors());
