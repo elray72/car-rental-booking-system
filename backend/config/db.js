@@ -9,6 +9,7 @@ const connectDB = async () => {
     await mongoose.connect(process.env.MONGO_URI); // Remove deprecated options
     console.log('MongoDB connected successfully');
   } catch (error) {
+    connectDB.lastError = error.message;
     console.error('MongoDB connection error:', error.message);
   }
 };

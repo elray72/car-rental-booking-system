@@ -18,6 +18,8 @@ app.get('/api/health', (req, res) => {
     status: dbConnected ? 'ok' : 'warning',
     database: dbConnected ? 'connected' : 'not connected',
     uptime: process.uptime(),
+    uriSet: Boolean(process.env.MONGO_URI),
+    error: connectDB.lastError,
   });
 });
 
