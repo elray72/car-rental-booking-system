@@ -207,6 +207,21 @@ describe('Booking controller', () => {
       expect(res.json.firstCall.args[0].page).to.equal(1);
     });
 
+    it('should filter bookings by location', async () => {
+      const locationId = '507f1f77bcf86cd799439011';
+      sandbox.stub(Car, 'find').returns({
+        select: sandbox.stub().resolves([{ _id: carId }]),
+      });
+      sandbox.stub(Booking, 'countDocuments').resolves(0);
+      sandbox.stub(Booking, 'find').returns(chainResult([]));
+
+      req.query = { location: locationId };
+      await getAllBookings(req, res);
+
+      expect(Car.find.calledWith({ location: locationId })).to.be.true;
+      expect(Booking.find.firstCall.args[0].car.$in).to.deep.equal([carId]);
+    });
+
     it('should filter cancelled bookings', async () => {
       sandbox.stub(Booking, 'countDocuments').resolves(0);
       sandbox.stub(Booking, 'find').returns(chainResult([]));
