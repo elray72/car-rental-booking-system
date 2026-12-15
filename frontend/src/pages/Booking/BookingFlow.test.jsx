@@ -106,6 +106,7 @@ describe('Booking flow', () => {
     expect(await screen.findByRole('heading', { name: /search results/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /1 car available/i })).toBeInTheDocument();
     expect(screen.getByText(/total \$150 for 3 days/i)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Toyota Corolla' })).toHaveTextContent('No photo');
 
     fireEvent.click(screen.getByRole('button', { name: /^book$/i }));
 
@@ -113,6 +114,7 @@ describe('Booking flow', () => {
       await screen.findByRole('heading', { name: /confirm your booking/i }),
     ).toBeInTheDocument();
     expect(screen.getByText('$150')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Toyota Corolla' })).toHaveTextContent('No photo');
 
     fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
 
