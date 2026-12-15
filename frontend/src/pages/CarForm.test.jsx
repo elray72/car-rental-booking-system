@@ -148,6 +148,20 @@ describe('Car form', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/cars');
   });
 
+  it('should show the picture after it is chosen', async () => {
+    const previewUrl = 'blob:car-preview';
+    const original = URL.createObjectURL;
+    URL.createObjectURL = jest.fn(() => previewUrl);
+    renderCarForm();
+
+    await screen.findByRole('heading', { name: /add car/i });
+    const file = new File(['img'], 'car.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText(/^image$/i), { target: { files: [file] } });
+
+    expect(screen.getByRole('img', { name: 'Car' })).toHaveAttribute('src', previewUrl);
+    URL.createObjectURL = original;
+  });
+
   it('should reject a file that is not an image', async () => {
     renderCarForm();
 
@@ -183,6 +197,7 @@ describe('Car form', () => {
 
   it('should load a car and save changes', async () => {
     mockParams = { id: carId };
+    jest.spyOn(window, 'alert').mockImplementation(() => {});
     axiosInstance.put.mockResolvedValue({ data: testCar });
     renderCarForm();
 
@@ -205,7 +220,8 @@ describe('Car form', () => {
     const body = axiosInstance.put.mock.calls[0][1];
     expect(body.get('tags')).toBe(JSON.stringify(['small']));
     expect(body.get('image')).toBeNull();
-    expect(mockNavigate).toHaveBeenCalledWith('/cars');
+    expect(window.alert).toHaveBeenCalledWith('Car saved.');
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('should show an error when the car cannot be loaded', async () => {

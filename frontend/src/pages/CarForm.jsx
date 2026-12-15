@@ -51,6 +51,7 @@ const buildCarData = (data) => {
 const uploadConfig = (token) => ({
   headers: {
     Authorization: `Bearer ${token}`,
+    // The shared axios client sends JSON. This keeps the picture as a file.
     'Content-Type': 'multipart/form-data',
   },
 });
@@ -104,7 +105,7 @@ const CarForm = () => {
       hint: carId
         ? 'JPEG, PNG, or WebP. Max 1MB. Leave empty to keep the current image.'
         : 'JPEG, PNG, or WebP. Max 1MB.',
-      previewSrc: carId ? `${apiBase}/api/cars/${carId}/image` : '',
+      previewSrc: car?.hasImage ? `${apiBase}/api/cars/${carId}/image` : '',
       previewAlt: car ? `${car.make} ${car.model}` : 'Car',
     },
     {
@@ -151,7 +152,7 @@ const CarForm = () => {
 
       // Edit car
       await axiosInstance.put(`/api/cars/${carId}`, carData, uploadConfig(user.token));
-      navigate('/cars');
+      alert('Car saved.');
     } catch (error) {
       const { message, field } = error.response?.data || {};
       const text = message || 'Unable to save car.';

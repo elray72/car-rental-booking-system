@@ -5,6 +5,7 @@ const sinon = require('sinon');
 const {
   listCars,
   getCar,
+  getCarImage,
   createCar,
   updateCar,
   listTags,
@@ -162,6 +163,34 @@ describe('Car controller', () => {
       expect(res.json.calledWith({ message: 'Location not found', field: 'location' })).to.be.true;
     });
 
+    it('should save a picture and tags sent as text', async () => {
+      const car = { ...savedCar, populate: sandbox.stub().resolves() };
+      sandbox.stub(Location, 'findById').resolves({ _id: locationId });
+      sandbox.stub(Car, 'findOne').resolves(null);
+      sandbox.stub(Car, 'create').resolves(car);
+      const buffer = Buffer.from('abc');
+      req.file = { mimetype: 'image/jpeg', size: buffer.length, buffer };
+      req.body.tags = JSON.stringify(['small']);
+
+      await createCar(req, res);
+
+      const created = Car.create.firstCall.args[0];
+      expect(created.tags).to.deep.equal(['small']);
+      expect(created.image.contentType).to.equal('image/jpeg');
+      expect(created.image.data).to.equal(buffer);
+      expect(res.status.calledWith(201)).to.be.true;
+    });
+
+    it('should return 400 if the file is not an image', async () => {
+      sandbox.stub(Location, 'findById').resolves({ _id: locationId });
+      req.file = { mimetype: 'text/plain', size: 4, buffer: Buffer.from('nope') };
+
+      await createCar(req, res);
+
+      expect(res.status.calledWith(400)).to.be.true;
+      expect(res.json.firstCall.args[0].field).to.equal('image');
+    });
+
     it('should return 400 if the rego already exists', async () => {
       sandbox.stub(Location, 'findById').resolves({ _id: locationId });
       sandbox.stub(Car, 'findOne').resolves({ rego: 'ABC123' });
@@ -279,6 +308,65 @@ describe('Car controller', () => {
         }),
       ).to.be.true;
       expect(car.save.called).to.be.false;
+    });
+
+    it('should replace the picture when a new file is sent', async () => {
+      const car = {
+        id: carId,
+        ...savedCar,
+        image: { contentType: 'image/png', data: Buffer.from('old') },
+      };
+      car.save = sandbox.stub().resolves(car);
+      car.populate = sandbox.stub().resolves();
+      sandbox.stub(Location, 'findById').resolves({ _id: locationId });
+      sandbox.stub(Car, 'findById').resolves(car);
+      sandbox.stub(Car, 'findOne').resolves(car);
+      const buffer = Buffer.from('new');
+      req.file = { mimetype: 'image/webp', size: buffer.length, buffer };
+
+      await updateCar(req, res);
+
+      expect(car.image.contentType).to.equal('image/webp');
+      expect(car.image.data).to.equal(buffer);
+      expect(car.save.calledOnce).to.be.true;
+    });
+  });
+
+  describe('When getting a car image', () => {
+    it('should send the picture', async () => {
+      const image = { data: Buffer.from('abc'), contentType: 'image/png' };
+      const select = sandbox.stub().resolves({ image });
+      sandbox.stub(Car, 'findById').returns({ select });
+      res.set = sandbox.stub();
+      res.send = sandbox.stub();
+
+      await getCarImage(req, res);
+
+      expect(select.calledWith('+image.data')).to.be.true;
+      expect(res.set.calledWith('Content-Type', 'image/png')).to.be.true;
+      expect(res.send.calledWith(image.data)).to.be.true;
+    });
+
+    it('should return 404 if the car has no picture', async () => {
+      sandbox.stub(Car, 'findById').returns({
+        select: sandbox.stub().resolves({ image: {} }),
+      });
+
+      await getCarImage(req, res);
+
+      expect(res.status.calledWith(404)).to.be.true;
+      expect(res.json.calledWith({ message: 'Car image not found' })).to.be.true;
+    });
+
+    it('should leave the picture bytes out of JSON', () => {
+      const json = Car.schema.options.toJSON.transform(null, {
+        make: 'Toyota',
+        image: { data: Buffer.from('abc'), contentType: 'image/png' },
+      });
+
+      expect(json.hasImage).to.equal(true);
+      expect(json.image).to.equal(undefined);
+      expect(json.make).to.equal('Toyota');
     });
   });
 });
