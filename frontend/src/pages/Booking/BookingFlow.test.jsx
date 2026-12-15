@@ -64,6 +64,7 @@ async function searchForCars() {
   await waitFor(() => {
     expect(screen.getByRole('option', { name: /brisbane airport \(bne\)/i })).toBeInTheDocument();
     expect(screen.getByText(/toyota corolla/i)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Toyota Corolla' })).toHaveTextContent('No photo');
   });
 
   fireEvent.change(screen.getByLabelText(/pickup location/i), {
