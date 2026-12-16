@@ -107,6 +107,8 @@ describe('Auth controller', () => {
     beforeEach(() => {
       sandbox = sinon.createSandbox();
       process.env.JWT_SECRET = 'jwt-secret';
+      res.status.resetHistory();
+      res.json.resetHistory();
     });
 
     afterEach(() => {
@@ -143,6 +145,8 @@ describe('Auth controller', () => {
       await loginUser(req, res);
 
       expect(res.status.calledWith(401)).to.be.true;
+      expect(res.json.calledOnce).to.be.true;
+      expect(res.json.firstCall.args[0]).to.deep.equal({ message: 'Invalid email or password' });
     });
 
     it('should return 401 if password is incorrect', async () => {
@@ -152,6 +156,8 @@ describe('Auth controller', () => {
       await loginUser(req, res);
 
       expect(res.status.calledWith(401)).to.be.true;
+      expect(res.json.calledOnce).to.be.true;
+      expect(res.json.firstCall.args[0]).to.deep.equal({ message: 'Invalid email or password' });
     });
   });
 });
