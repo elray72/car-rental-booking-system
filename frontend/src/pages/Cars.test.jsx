@@ -93,6 +93,19 @@ describe('Cars page', () => {
     });
   });
 
+  it('should hide add and edit for staff', async () => {
+    mockUser.role = 'staff';
+    mockCarList();
+    renderCarsPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Sunny')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByRole('link', { name: /add car/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /edit/i })).not.toBeInTheDocument();
+  });
+
   it('should hide add and edit for a customer', async () => {
     mockUser.role = 'customer';
     mockCarList();
