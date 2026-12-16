@@ -11,6 +11,7 @@ applications:
         build:
           commands:
             - test -n "$MONGO_URI"
+            - test -n "$JWT_SECRET"
             - npm run lint --prefix ../backend
             - npm test --prefix ../backend
             - npm run lint
@@ -21,7 +22,7 @@ applications:
             - cp -r ../backend .amplify-hosting/compute/default/backend
             - cp -r build .amplify-hosting/compute/default/frontend/build
             - echo "MONGO_URI=$MONGO_URI" > .amplify-hosting/compute/default/backend/.env
-            - echo "JWT_SECRET=${JWT_SECRET:-sunshinecarsjwtsecret}" >> .amplify-hosting/compute/default/backend/.env
+            - echo "JWT_SECRET=$JWT_SECRET" >> .amplify-hosting/compute/default/backend/.env
             - echo "NODE_ENV=production" >> .amplify-hosting/compute/default/backend/.env
             - echo "PORT=3000" >> .amplify-hosting/compute/default/backend/.env
             - cp .amplify-hosting/compute/default/backend/.env .amplify-hosting/compute/default/.env
