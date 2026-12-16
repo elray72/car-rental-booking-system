@@ -30,7 +30,7 @@ const registerUser = async (req, res) => {
 
   try {
     const userExists = await findUserByEmail(email);
-    if (userExists) return res.status(400).json({ message: 'User already exists' });
+    if (userExists) return res.status(400).json({ message: 'Unable to create account' });
 
     const user = await User.create({ name, email, password });
 
@@ -42,6 +42,9 @@ const registerUser = async (req, res) => {
       token: generateToken(user.id),
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'Unable to create account' });
+    }
     res.status(500).json({ message: error.message });
   }
 };

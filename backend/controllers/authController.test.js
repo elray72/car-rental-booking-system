@@ -85,6 +85,16 @@ describe('Auth controller', () => {
 
       expect(res.status.calledWith(400)).to.be.true;
     });
+
+    it('should not say that an email is already registered', async () => {
+      sandbox.stub(User, 'findOne').resolves({ id: '123' });
+
+      await registerUser(req, res, next);
+
+      expect(res.status.calledWith(400)).to.be.true;
+      expect(res.json.calledOnce).to.be.true;
+      expect(res.json.firstCall.args[0]).to.deep.equal({ message: 'Unable to create account' });
+    });
   });
 
   // Login user

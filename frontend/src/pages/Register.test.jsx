@@ -119,11 +119,11 @@ describe('Register page', () => {
     });
   });
 
-  it('should display an error when the email address is already registered', async () => {
+  it('should show a generic error when the email is already registered', async () => {
     axiosInstance.post.mockRejectedValue({
       response: {
         status: 400,
-        data: { message: 'User already exists' },
+        data: { message: 'Unable to create account' },
       },
     });
     renderRegisterPage();
@@ -133,7 +133,7 @@ describe('Register page', () => {
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(/user already exists/i);
+      expect(screen.getByRole('alert')).toHaveTextContent('Unable to create account');
     });
     expect(mockLogin).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
