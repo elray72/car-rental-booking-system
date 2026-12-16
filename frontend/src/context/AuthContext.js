@@ -1,4 +1,6 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useCallback, useContext, useLayoutEffect, useState } from 'react';
+
+import axiosInstance from '../axiosConfig';
 
 const COOKIE_NAME = 'userData';
 
@@ -25,6 +27,11 @@ const clearCookie = () => {
   document.cookie = `${COOKIE_NAME}=; max-age=0; path=/; samesite=strict`;
 };
 
+const isLoginRequest = (error) => {
+  const url = error.config?.url || '';
+  return url.includes('/api/auth/login');
+};
+
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -35,10 +42,29 @@ export const AuthProvider = ({ children }) => {
     writeCookie(userData);
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null);
     clearCookie();
-  };
+  }, []);
+
+  useLayoutEffect(() => {
+    const interceptor = axiosInstance.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 401 && !isLoginRequest(error)) {
+          logout();
+          if (window.location.pathname !== '/login') {
+            window.location.assign('/login');
+          }
+        }
+        return Promise.reject(error);
+      },
+    );
+
+    return () => {
+      axiosInstance.interceptors.response.eject(interceptor);
+    };
+  }, [logout]);
 
   return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
 };
