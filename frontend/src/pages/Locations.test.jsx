@@ -58,8 +58,24 @@ describe('Locations page', () => {
       'href',
       '/locations/create',
     );
-    expect(screen.getByRole('link', { name: /edit/i })).toHaveAttribute('href', '/locations/1/edit');
+    expect(screen.getByRole('link', { name: /edit/i })).toHaveAttribute(
+      'href',
+      '/locations/1/edit',
+    );
     expect(axiosInstance.get).toHaveBeenCalledWith('/api/locations');
+  });
+
+  it('should hide add and edit for staff', async () => {
+    mockUser.role = 'staff';
+    axiosInstance.get.mockResolvedValue({ data: testLocations });
+    renderLocationsPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('BNE')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByRole('link', { name: /add location/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /edit/i })).not.toBeInTheDocument();
   });
 
   it('should hide add and edit for a customer', async () => {

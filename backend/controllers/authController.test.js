@@ -85,6 +85,16 @@ describe('Auth controller', () => {
 
       expect(res.status.calledWith(400)).to.be.true;
     });
+
+    it('should not say that an email is already registered', async () => {
+      sandbox.stub(User, 'findOne').resolves({ id: '123' });
+
+      await registerUser(req, res, next);
+
+      expect(res.status.calledWith(400)).to.be.true;
+      expect(res.json.calledOnce).to.be.true;
+      expect(res.json.firstCall.args[0]).to.deep.equal({ message: 'Unable to create account' });
+    });
   });
 
   // Login user
@@ -107,6 +117,8 @@ describe('Auth controller', () => {
     beforeEach(() => {
       sandbox = sinon.createSandbox();
       process.env.JWT_SECRET = 'jwt-secret';
+      res.status.resetHistory();
+      res.json.resetHistory();
     });
 
     afterEach(() => {
@@ -143,6 +155,8 @@ describe('Auth controller', () => {
       await loginUser(req, res);
 
       expect(res.status.calledWith(401)).to.be.true;
+      expect(res.json.calledOnce).to.be.true;
+      expect(res.json.firstCall.args[0]).to.deep.equal({ message: 'Invalid email or password' });
     });
 
     it('should return 401 if password is incorrect', async () => {
@@ -152,6 +166,8 @@ describe('Auth controller', () => {
       await loginUser(req, res);
 
       expect(res.status.calledWith(401)).to.be.true;
+      expect(res.json.calledOnce).to.be.true;
+      expect(res.json.firstCall.args[0]).to.deep.equal({ message: 'Invalid email or password' });
     });
   });
 });
