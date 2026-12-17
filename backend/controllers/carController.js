@@ -253,6 +253,30 @@ const updateCar = async (req, res) => {
   }
 };
 
+const deleteCar = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: 'Invalid car id' });
+  }
+
+  try {
+    const car = await Car.findById(id);
+    if (!car) {
+      return res.status(404).json({ message: 'Car not found' });
+    }
+
+    const booking = await Booking.findOne({ car: id });
+    if (booking) {
+      return res.status(409).json({ message: 'This car has bookings and cannot be deleted' });
+    }
+
+    await car.deleteOne();
+    res.status(200).json({ message: 'Car deleted' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 const getCarImage = async (req, res) => {
   const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -283,6 +307,7 @@ module.exports = {
   getCarImage,
   createCar,
   updateCar,
+  deleteCar,
   listTags,
   findAvailableCars,
 };

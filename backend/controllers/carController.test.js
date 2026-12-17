@@ -8,6 +8,7 @@ const {
   getCarImage,
   createCar,
   updateCar,
+  deleteCar,
   listTags,
   findAvailableCars,
 } = require('../controllers/carController');
@@ -329,6 +330,52 @@ describe('Car controller', () => {
       expect(car.image.contentType).to.equal('image/webp');
       expect(car.image.data).to.equal(buffer);
       expect(car.save.calledOnce).to.be.true;
+    });
+  });
+
+  describe('When deleting a car', () => {
+    it('should delete the car', async () => {
+      const car = { ...savedCar, deleteOne: sandbox.stub().resolves() };
+      sandbox.stub(Car, 'findById').resolves(car);
+      sandbox.stub(Booking, 'findOne').resolves(null);
+
+      await deleteCar(req, res);
+
+      expect(Booking.findOne.calledWith({ car: carId })).to.be.true;
+      expect(car.deleteOne.calledOnce).to.be.true;
+      expect(res.status.calledWith(200)).to.be.true;
+      expect(res.json.calledWith({ message: 'Car deleted' })).to.be.true;
+    });
+
+    it('should return 400 if the id is invalid', async () => {
+      req.params.id = 'not-an-id';
+
+      await deleteCar(req, res);
+
+      expect(res.status.calledWith(400)).to.be.true;
+      expect(res.json.calledWith({ message: 'Invalid car id' })).to.be.true;
+    });
+
+    it('should return 404 if the car is not found', async () => {
+      sandbox.stub(Car, 'findById').resolves(null);
+
+      await deleteCar(req, res);
+
+      expect(res.status.calledWith(404)).to.be.true;
+      expect(res.json.calledWith({ message: 'Car not found' })).to.be.true;
+    });
+
+    it('should return 409 if the car has a booking', async () => {
+      const car = { ...savedCar, deleteOne: sandbox.stub().resolves() };
+      sandbox.stub(Car, 'findById').resolves(car);
+      sandbox.stub(Booking, 'findOne').resolves({ car: carId });
+
+      await deleteCar(req, res);
+
+      expect(res.status.calledWith(409)).to.be.true;
+      expect(res.json.calledWith({ message: 'This car has bookings and cannot be deleted' })).to.be
+        .true;
+      expect(car.deleteOne.called).to.be.false;
     });
   });
 
