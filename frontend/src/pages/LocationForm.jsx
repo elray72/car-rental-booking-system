@@ -109,6 +109,7 @@ const LocationCreate = () => {
         }
         onSubmit={handleSubmit}
         onDelete={id ? handleDelete : undefined}
+        deleteLabel="Delete location"
       />
       <p className="text-center text-sm mt-4">
         <Link className="button-link-secondary" to="/locations">

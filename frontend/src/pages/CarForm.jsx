@@ -65,6 +65,7 @@ const CarForm = () => {
   const [tagOptions, setTagOptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     const fetchFormData = async () => {
@@ -164,6 +165,17 @@ const CarForm = () => {
     }
   };
 
+  const handleDelete = async () => {
+    if (!window.confirm('Delete this car?')) return;
+
+    try {
+      await axiosInstance.delete(`/api/cars/${carId}`, authConfig(user.token));
+      navigate('/cars');
+    } catch (error) {
+      setDeleteError(error.response?.data?.message || 'Unable to delete car.');
+    }
+  };
+
   if (loadError) return <p className="text-center text-red-500 mt-20">{loadError}</p>;
 
   if (loading) {
@@ -199,10 +211,13 @@ const CarForm = () => {
         className="booking-card flex-col items-stretch p-4 rounded-lg"
         formTitle={!carId ? 'Add car' : 'Edit car'}
         fields={fields}
+        formError={deleteError}
         schema={schema}
         submitLabel={!carId ? 'Add car' : 'Save changes'}
         defaultValues={carValues}
         onSubmit={handleSubmit}
+        onDelete={carId ? handleDelete : undefined}
+        deleteLabel="Delete car"
       />
       <p className="text-center text-sm mt-4 pb-8">
         <Link className="text-blue-500 hover:underline" to="/cars">

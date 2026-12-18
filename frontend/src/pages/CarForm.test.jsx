@@ -37,6 +37,7 @@ jest.mock('../axiosConfig', () => ({
     get: jest.fn(),
     post: jest.fn(),
     put: jest.fn(),
+    delete: jest.fn(),
   },
 }));
 
@@ -91,6 +92,7 @@ describe('Car form', () => {
     jest.clearAllMocks();
     mockParams = {};
     mockFormRequests(testCar);
+    window.confirm = jest.fn(() => true);
   });
 
   it('should render the add car form', async () => {
@@ -99,6 +101,7 @@ describe('Car form', () => {
     expect(await screen.findByRole('heading', { name: /add car/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /add car/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to cars/i })).toHaveAttribute('href', '/cars');
+    expect(screen.queryByRole('button', { name: /delete car/i })).not.toBeInTheDocument();
   });
 
   it('should show validation errors for required fields', async () => {
@@ -232,5 +235,37 @@ describe('Car form', () => {
     renderCarForm();
 
     expect(await screen.findByText(/car not found/i)).toBeInTheDocument();
+  });
+
+  it('should delete a car after confirming', async () => {
+    mockParams = { id: carId };
+    axiosInstance.delete.mockResolvedValue({ data: { message: 'Car deleted' } });
+    renderCarForm();
+
+    fireEvent.click(await screen.findByRole('button', { name: /delete car/i }));
+
+    await waitFor(() => {
+      expect(axiosInstance.delete).toHaveBeenCalledWith(`/api/cars/${carId}`, authHeader);
+    });
+    expect(window.confirm).toHaveBeenCalledWith('Delete this car?');
+    expect(mockNavigate).toHaveBeenCalledWith('/cars');
+  });
+
+  it('should keep the car when it has a booking', async () => {
+    mockParams = { id: carId };
+    axiosInstance.delete.mockRejectedValue({
+      response: {
+        status: 409,
+        data: { message: 'This car has bookings and cannot be deleted' },
+      },
+    });
+    renderCarForm();
+
+    fireEvent.click(await screen.findByRole('button', { name: /delete car/i }));
+
+    expect(
+      await screen.findByText(/this car has bookings and cannot be deleted/i),
+    ).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

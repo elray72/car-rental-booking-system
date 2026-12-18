@@ -16,6 +16,7 @@ function Form({
   submitLabel,
   defaultValues = {},
   onDelete,
+  deleteLabel,
   onSubmit,
 }) {
   const {
@@ -78,7 +79,7 @@ function Form({
           type="button"
           onClick={onDelete}
         >
-          Delete location
+          {deleteLabel}
         </button>
       ) : null}
     </form>
