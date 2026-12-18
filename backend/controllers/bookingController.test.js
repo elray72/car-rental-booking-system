@@ -364,8 +364,8 @@ describe('Booking controller', () => {
       await updateBooking(req, res);
 
       expect(res.status.calledWith(400)).to.be.true;
-      expect(res.json.calledWith({ message: 'Return date must be on or after the pickup date' }))
-        .to.be.true;
+      expect(res.json.calledWith({ message: 'Return date must be on or after the pickup date' })).to
+        .be.true;
     });
 
     it('should return 400 when the car is missing', async () => {
