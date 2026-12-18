@@ -94,11 +94,9 @@ describe('Location form', () => {
     fireEvent.click(screen.getByRole('button', { name: /add location/i }));
 
     await waitFor(() => {
-      expect(axiosInstance.post).toHaveBeenCalledWith(
-        '/api/locations',
-        testLocation,
-        { headers: { Authorization: 'Bearer token123' } },
-      );
+      expect(axiosInstance.post).toHaveBeenCalledWith('/api/locations', testLocation, {
+        headers: { Authorization: 'Bearer token123' },
+      });
     });
     expect(mockNavigate).toHaveBeenCalledWith('/locations');
   });
@@ -139,11 +137,9 @@ describe('Location form', () => {
     fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
 
     await waitFor(() => {
-      expect(axiosInstance.put).toHaveBeenCalledWith(
-        '/api/locations/1',
-        testLocation,
-        { headers: { Authorization: 'Bearer token123' } },
-      );
+      expect(axiosInstance.put).toHaveBeenCalledWith('/api/locations/1', testLocation, {
+        headers: { Authorization: 'Bearer token123' },
+      });
     });
     expect(mockNavigate).toHaveBeenCalledWith('/locations');
   });

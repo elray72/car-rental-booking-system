@@ -55,14 +55,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
             }
           },
           "response": []
@@ -105,14 +99,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
             }
           },
           "response": []
@@ -155,14 +143,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
             }
           },
           "response": []
@@ -205,14 +187,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
             }
           },
           "response": []
@@ -259,14 +235,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
             }
           },
           "response": []
@@ -309,14 +279,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
             }
           },
           "response": []
@@ -358,14 +322,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/auth/profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "profile"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
             }
           },
           "response": []
@@ -399,14 +357,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/auth/profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "profile"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
             }
           },
           "response": []
@@ -444,14 +396,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/auth/profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "profile"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
             }
           },
           "response": []
@@ -500,14 +446,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "profile"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
             }
           },
           "response": []
@@ -559,13 +499,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/cars",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars"]
             }
           },
           "response": []
@@ -612,13 +547,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/cars",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars"]
             }
           },
           "response": []
@@ -665,14 +595,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/cars/{{carId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars",
-                "{{carId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "{{carId}}"]
             }
           },
           "response": []
@@ -711,14 +635,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cars/available?location=SYD&start=2031-03-10&end=2031-03-12",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars",
-                "available"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "available"],
               "query": [
                 {
                   "key": "location",
@@ -766,14 +684,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cars/available?start=2031-03-10&end=2031-03-12",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars",
-                "available"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "available"],
               "query": [
                 {
                   "key": "start",
@@ -817,14 +729,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cars/available?location=BNE&start=2031-03-12&end=2031-03-10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars",
-                "available"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "available"],
               "query": [
                 {
                   "key": "location",
@@ -880,14 +786,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cars/featured",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars",
-                "featured"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "featured"]
             }
           },
           "response": []
@@ -921,14 +821,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cars/tags",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars",
-                "tags"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "tags"]
             }
           },
           "response": []
@@ -970,13 +864,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cars",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars"]
             }
           },
           "response": []
@@ -1014,14 +903,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cars/{{carId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cars",
-                "{{carId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cars", "{{carId}}"]
             }
           },
           "response": []
@@ -1078,13 +961,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/bookings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
             }
           },
           "response": []
@@ -1127,13 +1005,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/bookings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
             }
           },
           "response": []
@@ -1180,13 +1053,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/bookings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
             }
           },
           "response": []
@@ -1233,13 +1101,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/bookings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
             }
           },
           "response": []
@@ -1286,13 +1149,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/bookings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
             }
           },
           "response": []
@@ -1339,13 +1197,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/bookings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
             }
           },
           "response": []
@@ -1385,14 +1238,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings",
-                "{{bookingId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}"]
             }
           },
           "response": []
@@ -1430,14 +1277,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/bookings/abc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings",
-                "abc"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "abc"]
             }
           },
           "response": []
@@ -1475,14 +1316,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/bookings/000000000000000000000000",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings",
-                "000000000000000000000000"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "000000000000000000000000"]
             }
           },
           "response": []
@@ -1523,13 +1358,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/bookings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
             }
           },
           "response": []
@@ -1567,14 +1397,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/bookings/all",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings",
-                "all"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "all"]
             }
           },
           "response": []
@@ -1623,14 +1447,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings",
-                "{{bookingId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}"]
             }
           },
           "response": []
@@ -1670,15 +1488,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings",
-                "{{bookingId}}",
-                "cancel"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}", "cancel"]
             }
           },
           "response": []
@@ -1725,14 +1536,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings",
-                "{{bookingId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}"]
             }
           },
           "response": []
@@ -1770,15 +1575,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "bookings",
-                "{{bookingId}}",
-                "cancel"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}", "cancel"]
             }
           },
           "response": []
@@ -1820,13 +1618,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/locations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations"]
             }
           },
           "response": []
@@ -1864,14 +1657,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/locations/000000000000000000000000",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations",
-                "000000000000000000000000"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations", "000000000000000000000000"]
             }
           },
           "response": []
@@ -1918,13 +1705,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/locations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations"]
             }
           },
           "response": []
@@ -1967,13 +1749,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/locations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations"]
             }
           },
           "response": []
@@ -2020,14 +1797,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/locations/000000000000000000000000",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations",
-                "000000000000000000000000"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations", "000000000000000000000000"]
             }
           },
           "response": []
@@ -2065,14 +1836,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/locations/000000000000000000000000",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations",
-                "000000000000000000000000"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations", "000000000000000000000000"]
             }
           },
           "response": []
