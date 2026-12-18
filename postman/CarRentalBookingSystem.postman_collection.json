@@ -439,7 +439,7 @@
               },
               {
                 "key": "Authorization",
-                "value": "{{bearer_token_1bsn}}"
+                "value": "{{invalid-bearer-token}}"
               }
             ],
             "url": {
@@ -464,6 +464,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "let response = pm.response.json();",
+                  "",
                   "pm.test(\"Profile updated - Status 200\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
