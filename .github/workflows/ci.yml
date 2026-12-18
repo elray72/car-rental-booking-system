@@ -89,3 +89,8 @@ jobs:
           done
           echo "Health check failed: http://127.0.0.1:5001/api/health"
           exit 1
+
+      - name: Run Postman collection
+        run: |
+          npm ci
+          npm run test:api

@@ -9,12 +9,14 @@
     "lint": "prettier --check . && npm run lint --prefix frontend && npm run lint --prefix backend",
     "lint:fix": "prettier --write . && npm run lint:fix --prefix frontend && npm run lint:fix --prefix backend",
     "lint:js": "npm run lint --prefix frontend && npm run lint --prefix backend",
-    "test": "npm test --prefix backend && CI=true npm test --prefix frontend -- --watchAll=false"
+    "test": "npm test --prefix backend && CI=true npm test --prefix frontend -- --watchAll=false",
+    "test:api": "newman run postman/CarRentalBookingSystem.postman_collection.json -e postman/ci.postman_environment.json"
   },
   "devDependencies": {
     "chai": "^5.1.2",
     "concurrently": "^7.0.0",
     "mocha": "^11.0.1",
+    "newman": "^6.2.1",
     "prettier": "^3.9.10"
   },
   "author": "Sunshine Car Rentals Team",
