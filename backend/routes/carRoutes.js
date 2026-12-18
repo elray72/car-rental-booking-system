@@ -8,6 +8,7 @@ const {
   getCar,
   getCarImage,
   updateCar,
+  deleteCar,
   listTags,
 } = require('../controllers/carController');
 const { protect, authorize } = require('../middleware/authMiddleware');
@@ -42,5 +43,6 @@ router.get('/', protect, authorize(['staff', 'admin']), listCars);
 router.post('/', protect, authorize(['admin']), uploadImage, createCar);
 router.get('/:id', protect, authorize(['admin']), getCar);
 router.put('/:id', protect, authorize(['admin']), uploadImage, updateCar);
+router.delete('/:id', protect, authorize(['admin']), deleteCar);
 
 module.exports = router;
