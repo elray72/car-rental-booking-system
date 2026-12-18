@@ -23,6 +23,20 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.use('/api', async (req, res, next) => {
+  if (mongoose.connection.readyState === 1) {
+    return next();
+  }
+  try {
+    await connectDB();
+    return next();
+  } catch {
+    return res.status(503).json({
+      message: 'Database is unavailable. Try again in a moment.',
+    });
+  }
+});
+
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
